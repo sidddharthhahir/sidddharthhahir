@@ -9,7 +9,7 @@
   <a href="mailto:sidahir25820@gmail.com">Email</a>
 </p>
 
-My portfolio tells the story. This page is the engineering side: how each system works, which file to open first, and the one decision in each that I'd defend in a code review.
+I build LLM systems that show their work: every answer points to its source, every model call is costed, and every slow request can be traced. Below is how each one works, the file to open first, and the decision in each that I'd defend in any code review.
 
 <br>
 
