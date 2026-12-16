@@ -18,16 +18,19 @@ My portfolio tells the story. This page is the engineering side: how each system
 Ask a life question, get an answer from the Bhagavad Gita, and every verse it cites is verified against the source before you see it.
 
 ```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1c1813','primaryTextColor':'#f3dcb8','primaryBorderColor':'#e0a55a','lineColor':'#c9a273','fontFamily':'ui-monospace, monospace','fontSize':'13px'}}}%%
-flowchart LR
-  Q([question]) --> R[BM25 + embeddings]
-  R --> K[LLM rerank]
-  K --> G[Claude drafts with citations]
-  G --> V{every citation in<br/>the retrieved verses?}
-  V -- yes --> A([answer + verses])
-  V -- no --> RT[retry, up to 2x]
-  RT --> V
-  RT -. still failing .-> W([withheld])
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1c1813','primaryTextColor':'#f3dcb8','primaryBorderColor':'#e0a55a','lineColor':'#c9a273','fontFamily':'ui-monospace, monospace','fontSize':'14px','clusterBkg':'transparent','clusterBorder':'#3a3128','titleColor':'#a8a59f'}}}%%
+flowchart TB
+  subgraph find [" retrieve "]
+    direction LR
+    Q([question]) --> R[BM25 + embeddings] --> K[LLM rerank] --> G[Claude drafts with citations]
+  end
+  subgraph check [" verify "]
+    direction LR
+    V{every citation in<br/>the retrieved verses?} -- yes --> A([answer + verses])
+    V -- no --> RT[retry, up to 2x] --> V
+    RT -. still failing .-> W([withheld])
+  end
+  find --> check
 ```
 
 **Open first:** [`src/gita/answer/validate.py`](https://github.com/sidddharthhahir/madhav/blob/main/src/gita/answer/validate.py), then [`src/gita/pipeline.py`](https://github.com/sidddharthhahir/madhav/blob/main/src/gita/pipeline.py)
@@ -43,15 +46,17 @@ flowchart LR
 Researches LinkedIn topics, ranks them, drafts and edits posts in my voice, and publishes nothing I haven't approved.
 
 ```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1c1813','primaryTextColor':'#f3dcb8','primaryBorderColor':'#e0a55a','lineColor':'#c9a273','fontFamily':'ui-monospace, monospace','fontSize':'13px'}}}%%
-flowchart LR
-  S[research] --> RK[rank]
-  RK --> P{{I pick topics}}
-  P --> D[deep research + hooks]
-  D --> WR[write]
-  WR --> E[edit]
-  E --> AP{{I approve}}
-  AP --> PB([publish])
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1c1813','primaryTextColor':'#f3dcb8','primaryBorderColor':'#e0a55a','lineColor':'#c9a273','fontFamily':'ui-monospace, monospace','fontSize':'14px','clusterBkg':'transparent','clusterBorder':'#3a3128','titleColor':'#a8a59f'}}}%%
+flowchart TB
+  subgraph pick [" choose "]
+    direction LR
+    S[research] --> RK[rank] --> P{{I pick topics}}
+  end
+  subgraph make [" write "]
+    direction LR
+    D[deep research + hooks] --> WR[write] --> E[edit] --> AP{{I approve}} --> PB([publish])
+  end
+  pick --> make
 ```
 
 **Open first:** [`dashboard/lib/claude.ts`](https://github.com/sidddharthhahir/Pulse/blob/main/dashboard/lib/claude.ts)
@@ -67,7 +72,7 @@ flowchart LR
 My master's thesis (graded 1.3). Every recommendation comes with a plain-language reason, written by a local LLM from the same evidence that ranked the film.
 
 ```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1c1813','primaryTextColor':'#f3dcb8','primaryBorderColor':'#e0a55a','lineColor':'#c9a273','fontFamily':'ui-monospace, monospace','fontSize':'13px'}}}%%
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1c1813','primaryTextColor':'#f3dcb8','primaryBorderColor':'#e0a55a','lineColor':'#c9a273','fontFamily':'ui-monospace, monospace','fontSize':'14px','clusterBkg':'transparent','clusterBorder':'#3a3128','titleColor':'#a8a59f'}}}%%
 flowchart LR
   U([your ratings]) --> RK[LightFM or TF-IDF ranking]
   RK --> F[factors behind each pick]
