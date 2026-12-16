@@ -1,60 +1,100 @@
-## Hi, I'm Siddharth
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+  <img alt="Siddharth Ahir, AI engineer in Berlin. LLM systems you can check: cited, costed, traced." src="assets/banner-light.svg" width="100%">
+</picture>
 
-AI engineer in Berlin. I build LLM systems you can check: every answer points to its source, every model call is costed, and every slow request can be traced.
+<p align="center">
+  <a href="https://siddharthahir.dev"><b>siddharthahir.dev</b></a> &nbsp;·&nbsp;
+  <a href="https://www.linkedin.com/in/siddharth-ahir-798754262/">LinkedIn</a> &nbsp;·&nbsp;
+  <a href="mailto:sidahir25820@gmail.com">Email</a>
+</p>
 
-Six months as an AI engineer (working student) at Firmway, now doing an MSc in Data Science.
+My portfolio tells the story. This page is the engineering side: how each system works, which file to open first, and the one decision in each that I'd defend in a code review.
 
-**[Portfolio](https://siddharthahir.dev)** · **[LinkedIn](https://www.linkedin.com/in/siddharth-ahir-798754262/)** · **[Email](mailto:sidahir25820@gmail.com)**
+<br>
+
+## Madhav · citations that are checked, not trusted
+
+Ask a life question, get an answer from the Bhagavad Gita, and every verse it cites is verified against the source before you see it.
+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1c1813','primaryTextColor':'#f3dcb8','primaryBorderColor':'#e0a55a','lineColor':'#c9a273','fontFamily':'ui-monospace, monospace','fontSize':'13px'}}}%%
+flowchart LR
+  Q([question]) --> R[BM25 + embeddings]
+  R --> K[LLM rerank]
+  K --> G[Claude drafts with citations]
+  G --> V{every citation in<br/>the retrieved verses?}
+  V -- yes --> A([answer + verses])
+  V -- no --> RT[retry, up to 2x]
+  RT --> V
+  RT -. still failing .-> W([withheld])
+```
+
+**Open first:** [`src/gita/answer/validate.py`](https://github.com/sidddharthhahir/madhav/blob/main/src/gita/answer/validate.py), then [`src/gita/pipeline.py`](https://github.com/sidddharthhahir/madhav/blob/main/src/gita/pipeline.py)
+
+**The decision:** a bad citation fails in two different ways. Either the verse doesn't exist, or it exists but was never retrieved for this question, so the model is quoting from memory. The second looks correct and is the more dangerous one, so it's rejected too.
+
+[Live demo](https://madhav-beta.vercel.app/) · [Repository](https://github.com/sidddharthhahir/madhav) · `Python` `FastAPI` `Claude API` `SQLite`
+
+<br>
+
+## Pulse · five AI steps, one human gate
+
+Researches LinkedIn topics, ranks them, drafts and edits posts in my voice, and publishes nothing I haven't approved.
+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1c1813','primaryTextColor':'#f3dcb8','primaryBorderColor':'#e0a55a','lineColor':'#c9a273','fontFamily':'ui-monospace, monospace','fontSize':'13px'}}}%%
+flowchart LR
+  S[research] --> RK[rank]
+  RK --> P{{I pick topics}}
+  P --> D[deep research + hooks]
+  D --> WR[write]
+  WR --> E[edit]
+  E --> AP{{I approve}}
+  AP --> PB([publish])
+```
+
+**Open first:** [`dashboard/lib/claude.ts`](https://github.com/sidddharthhahir/Pulse/blob/main/dashboard/lib/claude.ts)
+
+**The decision:** every model call goes through one wrapper that keeps cost visible. Extraction steps run with extended thinking switched off, prompts are split into a cached static part and an uncached per-topic part so the cache hits across topics, and usage is recorded for every run.
+
+[Live demo](https://pulse-demo-woad.vercel.app/) · [Repository](https://github.com/sidddharthhahir/Pulse) · `Next.js` `TypeScript` `Claude API`
+
+<br>
+
+## MovieWise XAI · a recommender that has to justify itself
+
+My master's thesis (graded 1.3). Every recommendation comes with a plain-language reason, written by a local LLM from the same evidence that ranked the film.
+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1c1813','primaryTextColor':'#f3dcb8','primaryBorderColor':'#e0a55a','lineColor':'#c9a273','fontFamily':'ui-monospace, monospace','fontSize':'13px'}}}%%
+flowchart LR
+  U([your ratings]) --> RK[LightFM or TF-IDF ranking]
+  RK --> F[factors behind each pick]
+  F --> L[Llama 3.2, local]
+  L --> X([the reason, in plain words])
+```
+
+**Open first:** [`recs/lightfm_pipeline.py`](https://github.com/sidddharthhahir/MovieWise-XAI/blob/main/recs/lightfm_pipeline.py), then its tests in [`recs/tests.py`](https://github.com/sidddharthhahir/MovieWise-XAI/blob/main/recs/tests.py)
+
+**The decision:** the explanation is built from the ranking's own evidence, never generated on the side, so it can't give a reason the model didn't use. Popularity is log-scaled so one viral title can't drown out real similarity, and a test pins that down.
+
+[Live demo](https://moviewise-demo.onrender.com/) · [Repository](https://github.com/sidddharthhahir/MovieWise-XAI) · `Django` `LightFM` `scikit-learn` `Ollama`
+
+<br>
+
+## siddharthahir.dev · the portfolio itself
+
+No framework and no build step: one HTML file, English and German, with an assistant that answers from my CV.
+
+**Open first:** [`tests/run_tests.py`](https://github.com/sidddharthhahir/portfolio/blob/main/tests/run_tests.py)
+
+**The decision:** every size is one scale unit (`calc(N*var(--u))`), so the layout looks the same on a laptop and a 4K screen, and a narrow desktop window never falls back to the phone layout.
+
+[Live site](https://siddharthahir.dev) · [Repository](https://github.com/sidddharthhahir/portfolio) · `HTML` `CSS` `JavaScript` `GSAP`
+
+<br>
 
 ---
 
-### Projects
-
-| | What it is | Proof |
-|---|---|---|
-| **[Madhav](https://github.com/sidddharthhahir/madhav)** · [live](https://madhav-beta.vercel.app/) | Citation-grounded RAG over the Bhagavad Gita. Hybrid retrieval (BM25 + embeddings); every cited verse is checked against the source text before the answer is shown, and an answer that fails is retried or withheld. Python, FastAPI, Claude. | 701 verses in 4 languages · 106 evaluation questions · 9/9 fake citations caught in tests · CI on every push |
-| **[Pulse](https://github.com/sidddharthhahir/Pulse)** · [live](https://pulse-demo-woad.vercel.app/) | Five-step AI workflow for LinkedIn posts: research, rank, draft, edit, tone. Nothing publishes without my approval. Prompt caching and per-run cost tracking. Next.js, TypeScript, Claude API. | 10 real runs · 11 posts published · about $0.57 per run |
-| **[MovieWise XAI](https://github.com/sidddharthhahir/MovieWise-XAI)** · [live](https://moviewise-demo.onrender.com/) | Master's thesis: a movie recommender that explains every pick in plain language, from the same evidence that ranked it. LightFM and TF-IDF, SHAP- and LIME-style factors, Llama 3.2 running locally via Ollama. Django. | Thesis graded 1.3 · ~15,000 movies · tested recommender |
-| **[Portfolio](https://github.com/sidddharthhahir/portfolio)** · [live](https://siddharthahir.dev) | Hand-written HTML, CSS and JavaScript, English and German, with an assistant that answers from my CV and projects. | Regression tests · 0 accessibility violations |
-
-I also built and run **[WortSteg](https://wortsteg.com)**, a German vocabulary app for people new to Germany (Next.js, React, SQLite).
-
----
-
-### Experience
-
-**AI Engineer, working student · Firmway GmbH** · Mar 2026 – Sep 2026 · Remote, with on-site weeks in Frankfurt
-
-- Built an AI cost-tracking dashboard (spend by model and provider) and caught a pricing bug before deployment that would have undercounted costs by a third when a new model launched.
-- Made search providers swappable (Exa, Bright Data), turning a vendor change from a code rewrite into a one-line config change.
-- Set up OpenTelemetry tracing across 8 microservices and found the one API call behind 88% of a slow request's execution time.
-- Moved hard-coded prompts into Langfuse, so prompts can be versioned and changed without a deploy.
-- Found that 26% of company domains from one data source were invalid and added an AI validation step and a blocklist.
-- Integrated PostHog into the customer app to track real usage.
-
----
-
-### How I work
-
-- **Trace before I tune.** Measure where the time and money go before optimising anything.
-- **Make it swappable.** Models and vendors change; switching should be config, not a rewrite.
-- **No source, no ship.** If a claim can't be checked against its source, it doesn't reach the user.
-- **AI drafts, a human decides.** Anything public or risky waits for a person to say yes.
-
----
-
-### Skills
-
-- **AI & LLM:** LLM integration, RAG, hybrid retrieval, prompt engineering, AI workflows, evaluation
-- **Observability:** OpenTelemetry, Langfuse, distributed tracing, PostHog
-- **Backend:** Python, FastAPI, Django, Java, Node.js, REST APIs, Docker
-- **Frontend:** React, Next.js, TypeScript, Tailwind CSS
-- **Data:** PostgreSQL, SQLite, MySQL
-
-### Education
-
-- **MSc Data Science** · Arden University, Berlin · May 2026 – present
-- **MSc Computer Science (not completed)** · IU International University of Applied Sciences · Sep 2023 – Apr 2026 · thesis graded 1.3
-- **Bachelor of Computer Applications** · Gujarat University, India · Jul 2019 – Apr 2022
-
-**Languages:** English (professional working language) · German (A2, working towards B2) · Hindi, Malayalam (native)
+<sub>Before this: six months as an AI engineer at Firmway, tracing eight microservices, tracking model costs and moving prompts into Langfuse. Now an MSc in Data Science in Berlin. I also built <a href="https://wortsteg.com">WortSteg</a>, a German vocabulary app for people new to Germany.</sub>
